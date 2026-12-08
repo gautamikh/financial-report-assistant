@@ -278,9 +278,9 @@ def main() -> None:
     )
 
     validate_answer(
-    answer=answer,
-    citations=citations,
-    )   
+        answer=answer,
+        citations=citations,
+    )
 
     display_answer(
         question=args.question,

@@ -12,21 +12,25 @@
     "id": "revenue-sources",
     "question": "What were Alphabet's main sources of revenue?",
     "relevant_chunk_ids": [
-      "alphabet_2025_annual_report-chunk-0049"
+      "alphabet_2025_annual_report-chunk-0042",
+      "alphabet_2025_annual_report-chunk-0182",
+      "alphabet_2025_annual_report-chunk-0324"
     ],
-    "expected_pages": [12],
+    "expected_pages": [11, 35, 60],
     "status": "verified"
   },
- {
-  "id": "operating-expenses",
-  "question": "What factors caused Alphabet's operating expenses to increase?",
-  "relevant_chunk_ids": [
-    "replace-with-verified-chunk-id",
-    "replace-with-another-chunk-if-needed"
-  ],
-  "expected_pages": [38, 39],
-  "status": "verified"
-},
+  {
+    "id": "operating-expenses",
+    "question": "What factors caused Alphabet's operating expenses to increase?",
+    "relevant_chunk_ids": [
+      "alphabet_2025_annual_report-chunk-0201",
+      "alphabet_2025_annual_report-chunk-0218",
+      "alphabet_2025_annual_report-chunk-0219",
+      "alphabet_2025_annual_report-chunk-0220"
+    ],
+    "expected_pages": [39, 41, 42],
+    "status": "verified"
+  },
   {
     "id": "ai-risks",
     "question": "What risks does Alphabet identify regarding artificial intelligence?",
@@ -40,10 +44,10 @@
     "id": "cash-balance",
     "question": "How much cash and cash equivalents did Alphabet report?",
     "relevant_chunk_ids": [
-      "alphabet_2025_annual_report-chunk-0323",
-      "alphabet_2025_annual_report-chunk-0299"
+      "alphabet_2025_annual_report-chunk-0284",
+      "alphabet_2025_annual_report-chunk-0322"
     ],
-    "expected_pages": [59, 57],
+    "expected_pages": [55, 59],
     "status": "verified"
   },
   {

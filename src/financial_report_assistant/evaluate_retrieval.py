@@ -1,6 +1,5 @@
 import argparse
 import json
-import re
 from pathlib import Path
 
 import faiss
@@ -8,17 +7,7 @@ import numpy as np
 from rank_bm25 import BM25Okapi
 from sentence_transformers import SentenceTransformer
 
-
-TOKEN_PATTERN = re.compile(
-    r"\$?\d[\d,]*(?:\.\d+)?%?|[A-Za-z]+(?:[-'][A-Za-z]+)*"
-)
-
-RRF_K = 60
-
-
-def tokenize(text: str) -> list[str]:
-    """Tokenize text for BM25 lexical search."""
-    return TOKEN_PATTERN.findall(text.lower())
+from hybrid_search import RRF_K, load_json, tokenize
 
 
 def load_jsonl(path: Path) -> list[dict]:
@@ -43,6 +32,28 @@ def load_questions(path: Path) -> list[dict]:
         and question.get("answerable", True)
         and question.get("relevant_chunk_ids")
     ]
+
+
+def find_unknown_chunk_ids(
+    questions: list[dict],
+    metadata: list[dict],
+) -> dict[str, list[str]]:
+    """Return labelled chunk IDs that do not exist in the index."""
+
+    known_ids = {record["chunk_id"] for record in metadata}
+    unknown: dict[str, list[str]] = {}
+
+    for question in questions:
+        missing = [
+            chunk_id
+            for chunk_id in question["relevant_chunk_ids"]
+            if chunk_id not in known_ids
+        ]
+
+        if missing:
+            unknown[question.get("id", question["question"])] = missing
+
+    return unknown
 
 
 def vector_ranking(
@@ -128,7 +139,8 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument("--questions", type=Path, required=True)
     parser.add_argument(
         "--model-name",
-        default="sentence-transformers/all-MiniLM-L6-v2",
+        default=None,
+        help="Embedding model. Defaults to the model in manifest.json.",
     )
     parser.add_argument("--candidate-k", type=int, default=20)
     parser.add_argument("--top-k", type=int, default=5)
@@ -156,7 +168,25 @@ def main() -> None:
             "No verified answerable questions with relevant chunks were found."
         )
 
-    model = SentenceTransformer(args.model_name)
+    unknown_ids = find_unknown_chunk_ids(questions, metadata)
+
+    if unknown_ids:
+        details = "; ".join(
+            f"{question_id}: {', '.join(chunk_ids)}"
+            for question_id, chunk_ids in unknown_ids.items()
+        )
+        raise ValueError(
+            "Relevance labels reference chunk IDs that are not in the "
+            f"index. Fix the labels or rebuild the index. {details}"
+        )
+
+    model_name = args.model_name
+
+    if model_name is None:
+        manifest = load_json(args.index_dir / "manifest.json")
+        model_name = manifest["embedding_model"]
+
+    model = SentenceTransformer(model_name)
 
     tokenized_corpus = [
         tokenize(record.get("embedding_text") or record["text"])

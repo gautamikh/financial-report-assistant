@@ -1,7 +1,7 @@
 [project]
 name = "financial-report-assistant"
 version = "0.1.0"
-description = "Add your description here"
+description = "Evidence-grounded question answering over financial-report PDFs using Docling, hybrid FAISS + BM25 retrieval, and a local Ollama model."
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
@@ -12,3 +12,14 @@ dependencies = [
     "streamlit>=1.64.0",
     "transformers>=5.17.0",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# The modules import each other as top-level scripts (for example
+# "from hybrid_search import ..."), so tests use the same import path.
+pythonpath = ["src/financial_report_assistant"]
